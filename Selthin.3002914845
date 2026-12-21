@@ -1,0 +1,133 @@
+#include <stdio.h>
+
+#define JML_SOAL 16
+#define JML_INDIKATOR 3
+
+typedef struct {
+    const char *nama;
+    int awal;    
+    int jumlah; 
+    const char *saran;
+} Indikator;
+
+const char *soal[JML_SOAL] = {
+
+    "Saya dapat mengenali ketika emosi negatif mulai muncul dalam diri saya.",
+    "Saya mengetahui penyebab dari emosi yang saya rasakan.",
+    "Saya menyadari perubahan suasana hati yang terjadi pada diri saya.",
+    "Saya dapat membedakan perasaan marah, kecewa, sedih, dan kesal.",
+
+
+    "Saya mampu menahan diri untuk tidak bereaksi secara berlebihan saat marah.",
+    "Saya berpikir terlebih dahulu sebelum berbicara ketika sedang emosi.",
+    "Saya dapat mengendalikan tindakan saya meskipun sedang merasa kesal.",
+    "Saya tidak mudah melampiaskan emosi kepada orang lain.",
+    "Saya tetap dapat bersikap tenang saat menghadapi situasi yang memancing emosi.",
+    "Saya mampu mengendalikan dorongan untuk membentak atau berkata kasar ketika marah.",
+
+
+    "Saya dapat menenangkan diri setelah mengalami emosi yang kuat.",
+    "Saya mampu kembali fokus setelah menghadapi situasi yang membuat emosi.",
+    "Saya memiliki cara yang efektif untuk meredakan emosi negatif.",
+    "Saya dapat mengurangi rasa marah atau kesal dalam waktu yang wajar.",
+    "Saya berusaha mencari solusi daripada terus larut dalam emosi negatif.",
+    "Setelah mengalami emosi negatif, saya dapat kembali menjalankan aktivitas dengan baik."
+};
+
+Indikator indikator[JML_INDIKATOR] = {
+    {"Kesadaran Emosi",    0, 4,
+     "Coba catat 1 emosi utama tiap malam beserta penyebabnya (jurnal mood)."},
+    {"Pengendalian Emosi", 4, 6,
+     "Biasakan jeda 10 detik dan tarik napas dalam sebelum merespons saat emosi naik."},
+    {"Pemulihan Emosi",   10, 6,
+     "Siapkan 2-3 kegiatan penenang favorit dan ceritakan beban ke orang yang dipercaya."}
+};
+
+int tanyaSkor(int nomor, const char *teks) {
+    char buf[64];
+    int nilai;
+
+    printf("\nP%d. %s\n", nomor, teks);
+    while (1) {
+        printf("   Pilih: [1] [2] [3] [4] [5] -> ");
+        if (fgets(buf, sizeof(buf), stdin) == NULL) return 3;
+        if (sscanf(buf, "%d", &nilai) == 1 && nilai >= 1 && nilai <= 5) {
+            return nilai;
+        }
+        printf("   >> Masukkan angka 1 sampai 5 saja ya.\n");
+    }
+}
+
+void gambarBar(int persen) {
+    int i, isi = persen / 10;
+    printf("[");
+    for (i = 0; i < 10; i++) printf(i < isi ? "#" : ".");
+    printf("] %3d%%", persen);
+}
+
+int main(void) {
+    int jawaban[JML_SOAL];
+    int sub[JML_INDIKATOR];
+    int persen[JML_INDIKATOR];
+    int i, k, total = 0, terlemah = 0;
+
+
+    printf("=====================================\n");
+    printf("   KUESIONER REGULASI EMOSI\n");
+    printf("=====================================\n");
+    printf("Pilihan jawaban:\n");
+    printf("1 = Sangat tidak setuju\n");
+    printf("2 = Tidak setuju\n");
+    printf("3 = Netral\n");
+    printf("4 = Setuju\n");
+    printf("5 = Sangat setuju\n");
+
+
+    for (k = 0; k < JML_INDIKATOR; k++) {
+        printf("\n--- Indikator %d: %s ---\n", k + 1, indikator[k].nama);
+        for (i = indikator[k].awal; i < indikator[k].awal + indikator[k].jumlah; i++) {
+            jawaban[i] = tanyaSkor(i + 1, soal[i]);
+        }
+    }
+
+
+    for (k = 0; k < JML_INDIKATOR; k++) {
+        sub[k] = 0;
+        for (i = indikator[k].awal; i < indikator[k].awal + indikator[k].jumlah; i++) {
+            sub[k] += jawaban[i];
+        }
+        total += sub[k];
+        persen[k] = sub[k] * 100 / (indikator[k].jumlah * 5);
+    }
+
+
+    for (k = 1; k < JML_INDIKATOR; k++) {
+        if (persen[k] < persen[terlemah]) terlemah = k;
+    }
+
+    
+    printf("\n\n=============== HASIL ===============\n");
+    for (k = 0; k < JML_INDIKATOR; k++) {
+        printf("%-19s %2d/%2d  ", indikator[k].nama, sub[k], indikator[k].jumlah * 5);
+        gambarBar(persen[k]);
+        printf("\n");
+    }
+    printf("-------------------------------------\n");
+    printf("Total skor : %d (rentang 16 - 80)\n", total);
+
+    
+    if (total <= 37) {
+        printf("Hasil      : Regulasi emosi rendah\n");
+    } else if (total <= 58) {
+        printf("Hasil      : Regulasi emosi sedang\n");
+    } else {
+        printf("Hasil      : Regulasi emosi tinggi\n");
+    }
+
+    printf("\nAspek yang paling perlu perhatian: %s\n", indikator[terlemah].nama);
+    printf("Saran: %s\n", indikator[terlemah].saran);
+    printf("\nCatatan: hasil ini hanya untuk refleksi diri, bukan diagnosis.\n");
+
+
+    return 0;
+}
